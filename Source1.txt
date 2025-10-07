@@ -1,0 +1,73 @@
+#include <iostream>
+using namespace std;
+
+class SmartLocker {
+private:
+    char* passcode; // dynamically allocated memory for passcode
+
+public:
+    // Constructor
+    SmartLocker() {
+        passcode = nullptr;
+    }
+
+    // Function to set locker passcode
+    void setLocker() {
+        int size;
+        cout << "Enter the length of your passcode: ";
+        cin >> size;
+
+        // Deallocate old memory if it exists (to prevent leaks)
+        if (passcode != nullptr) {
+            delete[] passcode;
+            passcode = nullptr;
+        }
+
+        // Allocate new memory safely
+        passcode = new char[size + 1]; // +1 for null terminator
+        cout << "Enter passcode: ";
+        cin >> passcode;
+
+        cout << "Passcode set successfully!\n";
+    }
+
+    // Safe display function
+    void showPasscode() const {
+        if (passcode != nullptr)
+            cout << "Stored passcode: " << passcode << endl;
+        else
+            cout << "No passcode found (memory cleared)." << endl;
+    }
+
+    // Properly reset locker (no dangling pointers)
+    void resetLocker() {
+        if (passcode != nullptr) {
+            delete[] passcode;
+            passcode = nullptr; // prevent dangling pointer
+            cout << "Locker reset successfully (memory freed).\n";
+        }
+    }
+
+    // Destructor ensures safe memory release
+    ~SmartLocker() {
+        if (passcode != nullptr) {
+            delete[] passcode;
+            passcode = nullptr;
+        }
+        cout << "Locker destroyed safely.\n";
+    }
+};
+
+int main() {
+    SmartLocker locker1;
+
+    locker1.setLocker();
+    locker1.showPasscode();
+
+    // Reset and safely reuse memory
+    locker1.resetLocker();
+    locker1.showPasscode();
+
+    cout << "\nProgram ended safely — no crashes, no leaks!" << endl;
+    return 0;
+}
